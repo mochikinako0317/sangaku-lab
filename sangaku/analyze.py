@@ -86,13 +86,23 @@ def simp_exact(e):
     return sp.radsimp(sp.sqrtdenest(sp.simplify(e)))  # exact rewrites only (no nsimplify: it guesses numbers)
 
 
-def prove(fig, steps, target_index, claimed):
-    """True iff the diameter of circle target_index equals `claimed` exactly.
-    The construction is replayed in sympy WITHOUT any simplification (sympy's simplify was seen to turn a
-    nonzero nested radical into 0), and equality is decided only by minimal_polynomial(d - claimed) == x."""
-    circles = replay(fig, steps, EXACT)
+def prove(fig, steps, target_index, claimed=None, poly=None):
+    """Exact proof that the diameter d of circle target_index is the root `claimed` of the integer polynomial `poly`.
+    1. Replay the construction in the square-root tower (sangaku/tower.py) and reduce poly(d) to the zero
+       polynomial -> d is exactly a root of poly (no simplifier, no numerics involved in this step).
+    2. Of poly's (at most two) roots, `claimed` is the one within 1e-30 of d's 60-digit value, and the roots are
+       at least 1e-6 apart, so d == claimed.
+    (sympy's simplify()/nsimplify() are NOT used: simplify was seen to turn a nonzero nested radical into 0.)"""
+    from .tower import Tower
+    T = Tower()
+    circles = replay(fig, steps, T)
     d = 2 * circles[target_index][2]
-    num = 2 * replay(fig, steps, MP)[target_index][2]
-    if abs(complex(sp.N(d, 40)) - complex(num)) > 1e-30:
-        raise ValueError('exact replay disagrees with the 60-digit replay')
-    return sp.minimal_polynomial(d - claimed, X) == X
+    acc = T.const(0)
+    for c in poly:
+        acc = acc * d + c
+    if not acc.is_zero():
+        return False
+    roots = [complex(sp.N(r, 50)) for r in sp.Poly(poly, X).all_roots()]
+    near = [r for r in roots if abs(r - complex(d.v)) < 1e-30]
+    far_ok = all(abs(r - near[0]) > 1e-6 for r in roots if r is not near[0]) if near else False
+    return bool(near) and far_ok and abs(complex(sp.N(claimed, 50)) - near[0]) < 1e-30

@@ -42,7 +42,7 @@ def near_miss(it, lim=0.012):
 
 # one problem per (figure, answer): the one with the fewest circles
 best = {}
-clean = [it for it in proved if it['circles'][it['target']][2] >= 0.02 and not near_miss(it)]
+clean = [it for it in proved if it['circles'][it['target']][2] >= 0.03 and not near_miss(it)]
 for it in clean:
     k = (it['fig'], it['answer'])
     if k not in best or (len(it['circles']), it['cx']) < (len(best[k]['circles']), best[k]['cx']):

@@ -34,6 +34,7 @@ h1 { font: 600 clamp(1.7rem, 3.6vw, 2.4rem)/1.15 var(--mincho); letter-spacing: 
 .tablet .fig svg { width: 100%; height: auto; max-height: 62vh; display: block; }
 .q { writing-mode: vertical-rl; font: 1.18rem/1.9 var(--mincho); letter-spacing: .08em; max-height: 26em; min-height: 18em; margin: 0; }
 .q .no { font-size: .95rem; opacity: .8; }
+.q .tcy { text-combine-upright: all; }
 .q .shu { color: #ff8a70; }
 .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 14px 0 0; }
 button { font: inherit; color: var(--ink); background: none; border: 1px solid var(--muted); border-radius: 2px; padding: 8px 16px; min-height: 44px; cursor: pointer; }
@@ -113,7 +114,7 @@ function svg(p, upto, thumb) {
 
 function question(i) {
   const p = PROBS[i], F = FIGS[p.f];
-  return `<span class="no">第${KANJI(i + 1)}問</span>　図のように、${F.title}の中に円を入れた。円はみな、となりあう線や円にぴったり接している。<span class="shu">朱の円</span>の直径は、${F.unit}の何倍か。`;
+  return `<span class="no">第<span class="tcy">${i + 1}</span>問</span>　図のように、${F.title}の中に円を入れた。円はみな、となりあう線や円にぴったり接している。<span class="shu">朱の円</span>の直径は、${F.unit}の何倍か。`;
 }
 
 function stop() { if (timer) { clearInterval(timer); timer = null; } $('play').textContent = '置いた順に見る'; $('step').textContent = ''; }

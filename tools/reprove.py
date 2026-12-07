@@ -1,6 +1,7 @@
 """Re-run the exact proof for every identified answer in a result file (parallel, 120 s each).
 Usage: python tools/reprove.py results/depth3.json"""
 import json, sys, signal, multiprocessing as mpc
+sys.set_int_max_str_digits(0)
 sys.path.insert(0, '.')
 
 
@@ -13,7 +14,7 @@ def work(args):
     signal.signal(signal.SIGALRM, alarm); signal.alarm(120)
     try:
         steps = [((tuple(s[0]), tuple(s[1]), s[2], s[3]), s[4]) for s in it['steps']]
-        return k, bool(prove(BY_ID[it['fig']], steps, it['target'], sp.sympify(it['exact']))), ''
+        return k, bool(prove(BY_ID[it['fig']], steps, it['target'], sp.sympify(it['exact']), it['poly'])), ''
     except TimeoutError:
         return k, None, 'timeout'
     except Exception as e:

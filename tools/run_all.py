@@ -1,6 +1,7 @@
 """Enumerate every base figure, identify the smallest circle's diameter, and prove the nice ones exactly.
 Usage: python tools/run_all.py DEPTH OUT.json"""
 import json, sys, time, signal
+sys.set_int_max_str_digits(0)
 sys.path.insert(0, '.')
 from sangaku.figures import FIGS
 from sangaku.search import enumerate_fig
@@ -42,7 +43,7 @@ for fig in FIGS:
             item.update(poly=cf, answer=fmt(ex), exact=str(ex), cx=complexity(cf))
             signal.alarm(30)
             try:
-                item['proved'] = bool(prove(fig, c.steps, i, ex))
+                item['proved'] = bool(prove(fig, c.steps, i, ex, cf))
             except Timeout:
                 item['proved'] = None
             except Exception as e:
