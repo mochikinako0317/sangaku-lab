@@ -20,6 +20,7 @@ x, y, r = sp.symbols('x y r')
 VARS = (x, y, r)
 TOL = 1e-9
 USE_LEMMAS = True   # ablation switch: the 2√(Rr) and three-circle relations
+USE_DESCARTES = True  # Descartes' circle theorem (curvatures)
 
 
 # ---------------------------------------------------------------- printing
@@ -249,6 +250,8 @@ def gather(F, cf, known, own_images, name):
                     rels.append(Rel('lemma', expr, text,
                                     lambda S, al=along, R=R: eq_text(sq(subs_lin(al, S)), poly_text(subs_lin(4 * R * r, S))),
                                     {k['group']}, cost_extra=-6))
+    if USE_LEMMAS and USE_DESCARTES:
+        rels += descartes_rels(F, cf, known)
     # three circles on one line, touching each other: 1/√r = 1/√R1 + 1/√R2  (the classic 1824 Gunma tablet)
     touching = [k for k in known if abs(((xf - k['f'][0]) ** 2 + (yf - k['f'][1]) ** 2) ** .5 - (k['f'][2] + rf)) < TOL]
     for o in (F.objs if USE_LEMMAS else []):
@@ -284,6 +287,75 @@ def gather(F, cf, known, own_images, name):
                 rels.append(Rel('self', expr, f'回して重なる{name}どうしが接する',
                                 lambda S, gx=gx, gy=gy: eq_text(f'{sq(subs_lin(x - gx, S))} + {sq(subs_lin(y - gy, S))}', poly_text(subs_lin(4 * r ** 2, S))), set()))
     return rels
+
+
+def descartes_rels(F, cf, known):
+    """Descartes' circle theorem: if the new circle touches three objects (circles, lines, the outer circle) that
+    also touch each other, its curvature is k = k1 + k2 + k3 ± 2√(k1k2 + k2k3 + k3k1)
+    (a line has curvature 0, a circle that encloses the others a negative one)."""
+    xf, yf, rf = cf
+    objs = []  # (name, kind, exact data, float data, curvature exact, group)
+    for o in F.objs:
+        if o['role'] == 'axis':
+            continue
+        if o['kind'] == 'line':
+            a, b, c = o['f']
+            v = a * xf + b * yf + c
+            if abs(abs(v) - rf) < TOL:
+                objs.append((o['name'], 'line', o['ex'], o['f'], sp.Integer(0), None, 1 if v > 0 else -1))
+        else:
+            X, Y, R = o['f']
+            d = ((xf - X) ** 2 + (yf - Y) ** 2) ** .5
+            if abs(d - (R + rf)) < TOL and o['role'] != 'rim':
+                objs.append((o['name'], 'circle', o['ex'], o['f'], sp.radsimp(1 / o['ex'][2]), None, 1))
+            elif abs(d - (R - rf)) < TOL:
+                objs.append((o['name'], 'circle', o['ex'], o['f'], sp.radsimp(-1 / o['ex'][2]), None, -1))
+    for k in known:
+        X, Y, R = k['f']
+        if abs(((xf - X) ** 2 + (yf - Y) ** 2) ** .5 - (R + rf)) < TOL:
+            objs.append((k['name'], 'circle', k['ex'], k['f'], sp.radsimp(1 / k['ex'][2]), k['group'], 1))
+
+    def touch(A, B):
+        if A[1] == 'line' and B[1] == 'line':
+            (a1, b1, _), (a2, b2, _) = A[3], B[3]
+            return abs(a1 * b2 - a2 * b1) < 1e-12  # parallel lines touch "at infinity"
+        if A[1] == 'line':
+            A, B = B, A
+        if B[1] == 'line':
+            X, Y, R = A[3]
+            a, b, c = B[3]
+            v = a * X + b * Y + c
+            return abs(abs(v) - R) < TOL and v * B[6] > 0 and A[6] > 0
+        (X1, Y1, R1), (X2, Y2, R2) = A[3], B[3]
+        d = ((X1 - X2) ** 2 + (Y1 - Y2) ** 2) ** .5
+        if A[6] > 0 and B[6] > 0:
+            return abs(d - R1 - R2) < TOL
+        return abs(d - abs(R1 - R2)) < TOL
+
+    out = []
+    for A, B, C in itertools.combinations(objs, 3):
+        if sum(o[1] == 'line' for o in (A, B, C)) == 3 or sum(o[6] < 0 for o in (A, B, C)) > 1:
+            continue
+        if not (touch(A, B) and touch(B, C) and touch(A, C)):
+            continue
+        k1, k2, k3 = A[4], B[4], C[4]
+        inner = sp.radsimp(k1 * k2 + k2 * k3 + k3 * k1)
+        root = sp.radsimp(sp.sqrtdenest(sp.sqrt(inner))) if inner != 0 else sp.Integer(0)
+        if not surd_ok(root):
+            continue
+        for sg in (1, -1):
+            kk = sp.radsimp(k1 + k2 + k3 + sg * 2 * root)
+            if abs(float(kk) * rf - 1) < 1e-8:
+                val = sp.radsimp(1 / kk)
+                names = '・'.join(o[0] for o in (A, B, C))
+                text = f'{names}と互いに接するので、曲率（半径の逆数、囲む円は負）についてデカルトの円定理'
+                ks = ' + '.join(f'({num(k)})' if str(num(k)).startswith('−') else num(k) for k in (k1, k2, k3))
+                shown = f'1/r = {ks} {"+" if sg > 0 else "−"} 2√({num(inner)}) = {num(kk)}'
+                R_ = Rel('descartes', r - val, text, lambda S, t=shown: t, {o[5] for o in (A, B, C) if o[5] is not None}, cost_extra=-25)
+                R_.checks = [sp.expand(root ** 2 - inner), sp.expand(k1 + k2 + k3 + sg * 2 * root - kk), r - 1 / kk]
+                out.append(R_)
+                break
+    return out
 
 
 def _sym_rel(lhs, axname):
@@ -380,7 +452,7 @@ def run_plan(F, plan, cf):
     """Execute a plan: returns (lines, (X, Y, R)) or None.  Lines are (kind, text, equation)."""
     lines = []
     for R in plan.lins:
-        if R.kind == 'gunma':
+        if R.kind in ('gunma', 'descartes'):
             lines.append(('gunma', R.text, R.render({}), R.checks))
         else:
             lines.append(('rel', R.text, R.render({})))
@@ -503,7 +575,7 @@ def parse(t):
 
 def r_only(rels, val):
     """Linear relations that already fix r (e.g. the three-circle theorem, or x = r with 1 − x = r)."""
-    lins = sorted([R for R in rels if R.lin], key=lambda R: (R.kind != 'gunma', R.cost))
+    lins = sorted([R for R in rels if R.lin], key=lambda R: (R.kind not in ('gunma', 'descartes'), R.cost))
     chosen = []
     for R in lins:
         if rank_of(chosen + [R]) == rank_of(chosen):
@@ -514,8 +586,8 @@ def r_only(rels, val):
         if M.rank() == sp.Matrix.vstack(M, sp.Matrix([[0, 0, 1]])).rank():
             lines = []
             for R_ in chosen:
-                lines.append(('gunma', R_.text, R_.render({}), R_.checks) if R_.kind == 'gunma' else ('rel', R_.text, R_.render({})))
-            if not (len(chosen) == 1 and chosen[0].kind == 'gunma'):
+                lines.append(('gunma', R_.text, R_.render({}), R_.checks) if R_.kind in ('gunma', 'descartes') else ('rel', R_.text, R_.render({})))
+            if not (len(chosen) == 1 and chosen[0].kind in ('gunma', 'descartes')):
                 lines.append(('solve', 'これらから', f'r = {num(val[2])}'))
             else:
                 lines.append(('solve', 'よって', f'r = {num(val[2])}'))
