@@ -23,13 +23,30 @@ for (const [name, vp, scheme] of [['desktop', { width: 1280, height: 900 }, 'lig
   const steps = await p.evaluate(() => PROBS[4].steps.length);
   await p.waitForTimeout(900 * steps + 400);
   ok(await p.locator('#fig circle[fill]').count() === await p.evaluate(() => PROBS[4].c.length), `${name}: playback ends with the full figure`);
-  const chip = p.locator('#chips button').nth(2); const kind = await chip.textContent(); await chip.click();
+  const chip = p.locator('#kinds button').nth(2); const kind = await chip.textContent(); await chip.click();
   const want = await p.evaluate(k => PROBS.filter(q => q.k === k).length, kind);
   ok(await p.locator('.tile').count() === want, `${name}: filter「${kind}」shows ${want}`);
+  await p.locator('#levels button').nth(1).click();
+  const want2 = await p.evaluate(k => PROBS.filter(q => q.k === k && q.lv === '初級').length, kind);
+  ok(await p.locator('.tile').count() === want2, `${name}: + level 初級 shows ${want2}`);
+  await p.locator('.tile').first().click();
+  await p.click('#how');
+  const secs = await p.locator('#sol h3').count(), want3 = await p.evaluate(() => PROBS[cur].sol.secs.length);
+  ok(secs === want3 && (await p.locator('#sol').textContent()).includes('倍'), `${name}: solution shows ${secs} circle sections and the answer`);
+  ok(await p.locator('#sol .rad').count() >= 0 && await p.locator('#fig text').count() > 0, `${name}: figure has circle names`);
+  await p.click('#mksheet');
+  const n4 = await p.locator('#sheet .p').count();
+  ok(n4 === Math.min(12, want2) && await p.locator('#sheet .answers li').count() === n4 && await p.locator('main').isHidden(), `${name}: problem sheet with ${n4} problems + answers`);
+  await p.click('#back');
+  ok(await p.locator('main').isVisible(), `${name}: back from the sheet`);
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name}: no horizontal scroll`);
   await p.goto(url + '#7'); ok((await p.locator('#q').textContent()).includes('第7問'), `${name}: #7 link opens problem 7`);
   ok(errs.length === 0, `${name}: no page errors ${errs.join(' ')}`);
-  if (process.argv.includes('--shots')) { await p.goto(url + '#1'); await p.click('#show'); await p.screenshot({ path: `results/shot-${name}.png`, fullPage: name === 'desktop' }); }
+  if (process.argv.includes('--shots')) {
+    await p.goto(url + '#20'); await p.reload(); await p.click('#show'); await p.click('#how');
+    await p.screenshot({ path: `results/shot-${name}.png`, fullPage: name === 'desktop' });
+    await p.click('#mksheet'); await p.screenshot({ path: `results/shot-${name}-sheet.png`, fullPage: false });
+  }
   await p.close();
 }
 await b.close(); console.log(fail ? `${fail} failed` : 'all passed'); process.exit(fail ? 1 : 0);

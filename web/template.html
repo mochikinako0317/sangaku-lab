@@ -3,18 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>機械の算額</title>
+<title>機械の算額帳</title>
 <style>
 :root {
   color-scheme: light dark;
   --page: light-dark(#cfcbc3, #141312);
   --ink: light-dark(#1f1b16, #e8e2d6);
   --muted: light-dark(#4f4940, #a9a195);
-  --wood: #33251b;
-  --wood-hi: #3e2d21;
-  --frame: #22180f;
-  --gofun: #ede5d3;
-  --shu: #e0533a;
+  --sheet: light-dark(#ebe7df, #1d1b19);
+  --wood: #33251b; --wood-hi: #3e2d21; --frame: #22180f;
+  --gofun: #ede5d3; --shu: #e0533a;
   --mincho: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", "Noto Serif CJK JP", serif;
   --gothic: "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", system-ui, sans-serif;
 }
@@ -26,46 +24,72 @@ h1 { font: 600 clamp(1.7rem, 3.6vw, 2.4rem)/1.15 var(--mincho); letter-spacing: 
 .lead { margin: 0 0 28px; max-width: 40em; color: var(--muted); }
 :focus-visible { outline: 3px solid var(--shu); outline-offset: 2px; }
 
-/* the tablet */
 .tablet { background: var(--wood); color: var(--gofun); border: 10px solid var(--frame); border-top-width: 16px; padding: 22px;
   background-image: repeating-linear-gradient(92deg, transparent 0 22px, rgba(255,255,255,.025) 22px 23px, transparent 23px 61px, rgba(0,0,0,.08) 61px 63px),
-                    linear-gradient(180deg, var(--wood-hi), var(--wood)); box-shadow: 0 1px 0 rgba(0,0,0,.25);
+                    linear-gradient(180deg, var(--wood-hi), var(--wood));
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: stretch; }
-.tablet .fig svg { width: 100%; height: auto; max-height: 62vh; display: block; }
-.q { writing-mode: vertical-rl; font: 1.18rem/1.9 var(--mincho); letter-spacing: .08em; max-height: 26em; min-height: 18em; margin: 0; }
+.tablet .fig svg { width: 100%; height: auto; max-height: 60vh; display: block; }
+.q { writing-mode: vertical-rl; font: 1.15rem/1.9 var(--mincho); letter-spacing: .08em; max-height: 27em; min-height: 18em; margin: 0; }
 .q .no { font-size: .95rem; opacity: .8; }
 .q .tcy { text-combine-upright: all; }
 .q .shu { color: #ff8a70; }
 .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 14px 0 0; }
 button { font: inherit; color: var(--ink); background: none; border: 1px solid var(--muted); border-radius: 2px; padding: 8px 16px; min-height: 44px; cursor: pointer; }
 button.main { background: var(--ink); color: var(--page); border-color: var(--ink); }
-button:disabled { opacity: .5; cursor: default; }
-.ans { margin: 14px 0 0; padding: 14px 18px; border-left: 4px solid var(--shu); background: light-dark(rgba(255,255,255,.35), rgba(255,255,255,.04)); }
+.lv { font-size: .9rem; color: var(--muted); margin-left: auto; }
+.ans, .sol { margin: 14px 0 0; padding: 14px 18px; border-left: 4px solid var(--shu); background: var(--sheet); }
 .ans .big { font: 600 1.7rem/1.3 var(--mincho); letter-spacing: .04em; }
-.ans .small { font-size: .88rem; color: var(--muted); }
+.small { font-size: .88rem; color: var(--muted); }
 .step { font-size: .92rem; color: var(--muted); min-width: 6em; }
+.sol { border-left-color: var(--muted); font-family: var(--mincho); }
+.sol h3 { font: 600 1.05rem/1.4 var(--mincho); margin: 16px 0 6px; }
+.sol h3:first-of-type { margin-top: 8px; }
+.sol ol { margin: 0; padding-left: 1.4em; }
+.sol li { margin: 4px 0; }
+.sol .why { color: var(--muted); font-size: .92rem; }
+.sol .eq { display: inline-block; font-size: 1.06rem; white-space: nowrap; }
+.sol .got { margin: 6px 0 0; }
+.rt .rad { border-top: 1px solid currentColor; padding-top: 1px; margin-left: 1px; }
 
 h2 { font: 600 1.3rem/1.2 var(--mincho); letter-spacing: .08em; margin: 48px 0 12px; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
 .chips button[aria-pressed=true] { background: var(--ink); color: var(--page); border-color: var(--ink); }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 12px; }
-.tile { padding: 8px; background: var(--wood); border: 5px solid var(--frame); border-top-width: 8px; display: grid; gap: 4px; color: var(--gofun); text-align: left; min-height: 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 12px; margin-top: 14px; }
+.tile { padding: 8px; background: var(--wood); border: 5px solid var(--frame); border-top-width: 8px; display: grid; gap: 4px; color: var(--gofun); text-align: left; }
 .tile svg { width: 100%; height: auto; display: block; }
 .tile span { font: .82rem/1.2 var(--mincho); opacity: .85; }
 .tile[aria-current=true] { outline: 3px solid var(--shu); outline-offset: 2px; }
 .foot { margin-top: 48px; font-size: .9rem; color: var(--muted); max-width: 46em; }
+
+/* printable problem sheet */
+#sheet { display: none; }
+body.printing main { display: none; }
+body.printing #sheet { display: block; max-width: 900px; margin: 0 auto; padding: 24px; background: #fff; color: #111; }
+#sheet .bar { margin: 0 0 18px; }
+#sheet { color-scheme: light; }
+#sheet button { color: #111; border-color: #555; } #sheet button.main { background: #111; color: #fff; border-color: #111; }
+#sheet .small { color: #555; }
+#sheet h1 { font-size: 1.5rem; }
+#sheet .probs { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; }
+#sheet .p { break-inside: avoid; border-top: 1px solid #999; padding-top: 8px; }
+#sheet .p svg { width: 60%; display: block; margin: 6px auto; }
+#sheet .p p { font: .95rem/1.7 var(--mincho); margin: 0; }
+#sheet .answers { break-before: page; margin-top: 28px; }
+#sheet .answers li { font-family: var(--mincho); }
+@media print { #sheet .bar { display: none; } body.printing #sheet { padding: 0; } }
 @media (max-width: 640px) {
   main { padding: 22px 14px 48px; }
   .tablet { grid-template-columns: 1fr; padding: 14px; gap: 14px; }
   .q { writing-mode: horizontal-tb; min-height: 0; max-height: none; font-size: 1.05rem; line-height: 1.8; }
+  .sol { padding: 12px; } .sol .eq { white-space: normal; }
+  #sheet .probs { grid-template-columns: 1fr; }
 }
-@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
 <main>
-<h1>機械の算額</h1>
-<p class="lead">円を一つずつ、三つのものに接するように置いていく。そうして作った図の中から、答えがきれいな数になるものだけを機械に選ばせた算額です。</p>
+<h1>機械の算額帳</h1>
+<p class="lead">機械が作図し、答えを証明し、解き方まで書いた算額です。円はみな、となりあう線や円にぴったり接しています。</p>
 
 <section class="tablet" aria-label="問題">
   <div class="fig" id="fig"></div>
@@ -73,48 +97,80 @@ h2 { font: 600 1.3rem/1.2 var(--mincho); letter-spacing: .08em; margin: 48px 0 1
 </section>
 <div class="bar">
   <button class="main" id="show">答えを見る</button>
+  <button id="how">解き方を見る</button>
   <button id="play">置いた順に見る</button>
   <span class="step" id="step" aria-live="polite"></span>
+  <span class="lv" id="lv"></span>
 </div>
 <div class="ans" id="ans" hidden></div>
+<div class="sol" id="sol" hidden></div>
 
 <h2>ほかの算額</h2>
-<div class="chips" id="chips"></div>
+<div class="chips" id="kinds"></div>
+<div class="chips" id="levels"></div>
+<div class="bar"><button id="mksheet">この一覧から問題用紙を作る</button></div>
 <div class="grid" id="grid"></div>
 
 <p class="foot" id="foot"></p>
 </main>
+
+<section id="sheet" aria-label="問題用紙"></section>
 <script>
 /*DATA*/
 const PIG = ['#6d8fd6', '#64ae8e', '#d9a94a', '#b393cf', '#8fb8c9', '#c98f6a'];
 const GOFUN = '#ede5d3', SHU = '#e0533a';
 const $ = id => document.getElementById(id);
-const KANJI = n => String(n);
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let cur = 0, timer = null, uid = 0;
 
-function svg(p, upto, thumb) {
+// √2, √(Rr), √r with a bar over the radicand
+const math = s => esc(s).replace(/√\(([^)]*)\)/g, '<span class="rt">√<span class="rad">$1</span></span>')
+                        .replace(/√(\d+|[a-zA-Z])/g, '<span class="rt">√<span class="rad">$1</span></span>');
+
+function svg(p, upto, opt = {}) {
   const F = FIGS[p.f], [x0, y0, x1, y1] = F.view, m = 0.04, id = 'c' + (uid++);
-  const w = x1 - x0 + 2 * m, h = y1 - y0 + 2 * m, sw = thumb ? 0.012 : 0.006;
-  const clip = F.poly ? `<polygon points="${F.poly.map(q => q.join(',')).join(' ')}"/>` : `<circle cx="${F.rim[0]}" cy="${F.rim[1]}" r="${F.rim[2]}"/>`;
-  let s = `<svg viewBox="${x0 - m} ${-(y1 + m)} ${w} ${h}" role="img" aria-label="${F.title}の図"><defs><clipPath id="${id}">${clip}</clipPath></defs><g transform="scale(1,-1)">`;
-  s += `<g clip-path="url(#${id})" fill="none" stroke="${GOFUN}" stroke-width="${sw}">`;
+  const w = x1 - x0 + 2 * m, h = y1 - y0 + 2 * m, sw = opt.thumb ? 0.012 : 0.006;
+  const ink = opt.paper ? '#222' : GOFUN;
+  const poly = F.poly.map(q => q.join(',')).join(' ');
+  let s = `<svg viewBox="${x0 - m} ${-(y1 + m)} ${w} ${h}" role="img" aria-label="${F.title}の図"><defs><clipPath id="${id}"><polygon points="${poly}"/></clipPath></defs><g transform="scale(1,-1)">`;
+  s += `<g clip-path="url(#${id})" fill="none" stroke="${ink}" stroke-width="${sw}">`;
   for (const [a, b, c, d] of F.lines) s += `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`;
   for (const [cx, cy, r] of F.arcs) s += `<circle cx="${cx}" cy="${cy}" r="${r}"/>`;
   s += `</g>`;
-  const tc = p.c[p.t][3];
-  const cols = {}; let k = 0;
+  const tc = p.c[p.t][3], cols = {}; let k = 0;
   for (const c of p.c) if (!(c[3] in cols)) cols[c[3]] = c[3] === tc ? SHU : PIG[k++ % PIG.length];
-  p.c.slice(0, upto ?? p.c.length).forEach(([x, y, r, cl]) => {
-    s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${cols[cl]}" fill-opacity=".88" stroke="${GOFUN}" stroke-width="${sw * .8}"/>`;
+  const shown = p.c.slice(0, upto ?? p.c.length);
+  shown.forEach(([x, y, r, cl]) => {
+    s += opt.paper ? `<circle cx="${x}" cy="${y}" r="${r}" fill="${cl === tc ? '#f3c9bf' : 'none'}" stroke="#222" stroke-width="${sw * .8}"/>`
+                   : `<circle cx="${x}" cy="${y}" r="${r}" fill="${cols[cl]}" fill-opacity=".88" stroke="${GOFUN}" stroke-width="${sw * .8}"/>`;
   });
-  s += F.poly ? `<polygon points="${F.poly.map(q => q.join(',')).join(' ')}" fill="none" stroke="${GOFUN}" stroke-width="${sw * 1.4}"/>`
-              : `<circle cx="${F.rim[0]}" cy="${F.rim[1]}" r="${F.rim[2]}" fill="none" stroke="${GOFUN}" stroke-width="${sw * 1.4}"/>`;
+  s += `<polygon points="${poly}" fill="none" stroke="${ink}" stroke-width="${sw * 1.4}"/>`;
+  if (!opt.thumb) shown.forEach(([x, y, r], i) => {
+    if (r < 0.03) return;
+    const fs = Math.min(r * 0.9, 0.065);
+    s += `<text x="${x}" y="${-y}" transform="scale(1,-1)" font-size="${fs}" text-anchor="middle" dominant-baseline="central" fill="${opt.paper ? '#222' : '#fff'}" font-family="serif">${p.n[i]}</text>`;
+  });
   return s + '</g></svg>';
 }
 
-function question(i) {
-  const p = PROBS[i], F = FIGS[p.f];
-  return `<span class="no">第<span class="tcy">${i + 1}</span>問</span>　図のように、${F.title}の中に円を入れた。円はみな、となりあう線や円にぴったり接している。<span class="shu">朱の円</span>の直径は、${F.unit}の何倍か。`;
+function question(i, plain) {
+  const p = PROBS[i], F = FIGS[p.f], t = p.sol.target;
+  const no = plain ? `第${i + 1}問` : `<span class="no">第<span class="tcy">${i + 1}</span>問</span>`;
+  const shu = plain ? `色をつけた円（${t}）` : `<span class="shu">朱の円</span>（${t}）`;
+  return `${no}　図のように、${F.title}の中に円を入れた。円はみな、となりあう線や円にぴったり接している。${shu}の直径は、${F.unit}の何倍か。`;
+}
+
+function solution(p) {
+  const S = p.sol;
+  let h = `<p>${esc(S.setup)}</p>`;
+  for (const sec of S.secs) {
+    h += `<h3>${sec.name}（中心 (x, y)、半径 r）</h3><ol>`;
+    for (const [why, eq] of sec.lines) h += `<li><span class="why">${esc(why)}</span>　<span class="eq">${math(eq)}</span></li>`;
+    h += `</ol><p class="got">→ ${sec.name}は 中心 <span class="eq">(${math(sec.x)}, ${math(sec.y)})</span>、半径 <span class="eq">${math(sec.r)}</span></p>`;
+  }
+  h += `<p class="got">${S.target}の直径は <span class="eq">${math(S.d)}</span>。${FIGS[p.f].unit}は ${S.unit_len} なので、答えは <span class="eq">${math(S.ratio)}</span> 倍。</p>`;
+  h += `<p class="small">ここに書いた式は、どれも機械が厳密な計算で正しいことを確かめています。</p>`;
+  return h;
 }
 
 function stop() { if (timer) { clearInterval(timer); timer = null; } $('play').textContent = '置いた順に見る'; $('step').textContent = ''; }
@@ -124,9 +180,11 @@ function select(i, scroll) {
   const p = PROBS[i];
   $('fig').innerHTML = svg(p);
   $('q').innerHTML = question(i);
+  $('lv').textContent = p.lv;
   $('ans').hidden = true; $('show').textContent = '答えを見る';
+  $('sol').hidden = true; $('how').textContent = '解き方を見る';
   document.querySelectorAll('.tile').forEach(t => t.setAttribute('aria-current', String(+t.dataset.i === i)));
-  history.replaceState(null, '', '#' + (i + 1));
+  if (location.hash !== '#' + (i + 1)) history.replaceState(null, '', '#' + (i + 1));
   if (scroll) document.querySelector('.tablet').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 }
 
@@ -134,11 +192,15 @@ $('show').onclick = () => {
   const a = $('ans');
   if (a.hidden) {
     const p = PROBS[cur];
-    a.innerHTML = `<div class="big">答　${p.a} 倍</div><div class="small">数式処理（SymPy）で、作図の手順どおりに厳密に計算して確かめた値です。</div>`;
+    a.innerHTML = `<div class="big">答　<span class="eq">${math(p.a)}</span> 倍</div>`;
     a.hidden = false; $('show').textContent = '答えをかくす';
   } else { a.hidden = true; $('show').textContent = '答えを見る'; }
 };
-
+$('how').onclick = () => {
+  const s = $('sol');
+  if (s.hidden) { s.innerHTML = solution(PROBS[cur]); s.hidden = false; $('how').textContent = '解き方をかくす'; }
+  else { s.hidden = true; $('how').textContent = '解き方を見る'; }
+};
 $('play').onclick = () => {
   if (timer) { stop(); $('fig').innerHTML = svg(PROBS[cur]); return; }
   const p = PROBS[cur], cum = [0];
@@ -154,17 +216,36 @@ $('play').onclick = () => {
   show(); timer = setInterval(show, 900);
 };
 
-const KINDS = ['すべて', ...new Set(PROBS.map(p => p.k))];
-let filt = 'すべて';
+const KINDS = ['すべて', ...new Set(PROBS.map(p => p.k))], LEVELS = ['すべて', '初級', '中級', '上級'];
+let fk = 'すべて', fl = 'すべて';
+const visible = () => PROBS.map((p, i) => i).filter(i => (fk === 'すべて' || PROBS[i].k === fk) && (fl === 'すべて' || PROBS[i].lv === fl));
+function chips(el, list, val, set) {
+  el.innerHTML = list.map(k => `<button aria-pressed="${k === val}">${k}</button>`).join('');
+  [...el.children].forEach((b, j) => b.onclick = () => { set(list[j]); grid(); });
+}
 function grid() {
-  $('chips').innerHTML = KINDS.map(k => `<button aria-pressed="${k === filt}">${k}</button>`).join('');
-  [...$('chips').children].forEach((b, j) => b.onclick = () => { filt = KINDS[j]; grid(); });
-  $('grid').innerHTML = PROBS.map((p, i) => filt !== 'すべて' && p.k !== filt ? '' :
-    `<button class="tile" data-i="${i}" aria-current="${i === cur}" aria-label="第${i + 1}問 ${FIGS[p.f].title}">${svg(p, null, true)}<span>第${i + 1}問</span></button>`).join('');
+  chips($('kinds'), KINDS, fk, v => fk = v);
+  chips($('levels'), LEVELS, fl, v => fl = v);
+  $('grid').innerHTML = visible().map(i => { const p = PROBS[i];
+    return `<button class="tile" data-i="${i}" aria-current="${i === cur}" aria-label="第${i + 1}問 ${FIGS[p.f].title} ${p.lv}">${svg(p, null, { thumb: true })}<span>第${i + 1}問・${p.lv}</span></button>`; }).join('');
   document.querySelectorAll('.tile').forEach(t => t.onclick = () => select(+t.dataset.i, true));
 }
 
-$('foot').textContent = `作った図は ${STATS.total.toLocaleString()} 通り。そのうち朱の円の直径が簡単な数（整数係数の一次式か二次式の根）になったのは ${STATS.nice.toLocaleString()} 図で、${STATS.proved.toLocaleString()} 図は答えを厳密に証明できた。朱の円が小さすぎる図と、接していないのに接して見えるすき間がある図を除き、答えの違うものだけを残すと ${STATS.distinct} 題。ここにはその中から、円の大きさが二種類以上あるものを ${STATS.shown} 題載せている。`;
+$('mksheet').onclick = () => {
+  const ids = visible().slice(0, 12);
+  let h = `<div class="bar"><button class="main" id="doprint">印刷する</button><button id="back">もどる</button><span class="small">ブラウザの印刷でも印刷できます。</span></div>`;
+  h += `<h1>算額　問題用紙</h1><p>円はみな、となりあう線や円にぴったり接している。</p><div class="probs">`;
+  for (const i of ids) h += `<div class="p">${svg(PROBS[i], null, { paper: true })}<p>${question(i, true)}</p></div>`;
+  h += `</div><div class="answers"><h1>答え</h1><ol>`;
+  for (const i of ids) h += `<li value="${i + 1}">${math(PROBS[i].a)} 倍</li>`;
+  h += `</ol></div>`;
+  $('sheet').innerHTML = h;
+  document.body.classList.add('printing'); scrollTo(0, 0);
+  $('doprint').onclick = () => { try { print(); } catch (e) {} };
+  $('back').onclick = () => { document.body.classList.remove('printing'); select(cur, true); };
+};
+
+$('foot').textContent = `基本図 ${STATS.figs} 種から作った図は ${STATS.total.toLocaleString()} 通り。朱の円の直径が簡単な数（整数係数の一次式か二次式の根）になったのは ${STATS.nice.toLocaleString()} 図で、そのうち ${STATS.proved.toLocaleString()} 図は答えを厳密に証明し、${STATS.solved.toLocaleString()} 図には読める解き方を書けた。朱の円が小さすぎる図や、接していないのに接して見える図を除き、答えの違うものから ${STATS.shown} 題を選んで載せている。難易度は解き方の長さで分けた。`;
 grid();
 const fromHash = () => { const h = parseInt(location.hash.slice(1), 10); return h >= 1 && h <= PROBS.length ? h - 1 : 0; };
 addEventListener('hashchange', () => { if (fromHash() !== cur) select(fromHash(), false); });
