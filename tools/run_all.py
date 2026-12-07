@@ -3,11 +3,12 @@ Usage: python tools/run_all.py DEPTH OUT.json"""
 import json, sys, time, signal
 sys.set_int_max_str_digits(0)
 sys.path.insert(0, '.')
-from sangaku.figures import FIGS
+from sangaku.figures import FIGS, UNIT_INTERNAL
 from sangaku.search import enumerate_fig
 from sangaku.analyze import replay, identify, poly_root, fmt, complexity, prove, MP, mp
 
 depth, out = int(sys.argv[1]), sys.argv[2]
+only = set(sys.argv[3].split(',')) if len(sys.argv) > 3 else None
 
 
 class Timeout(Exception):
@@ -21,6 +22,9 @@ def alarm(*_):
 signal.signal(signal.SIGALRM, alarm)
 res = []
 for fig in FIGS:
+    if only and fig.id not in only:
+        continue
+    u = UNIT_INTERNAL.get(fig.id, 1)
     t0 = time.time()
     cfgs = enumerate_fig(fig, depth=depth, verbose=False)
     nice = proved = 0
@@ -28,7 +32,7 @@ for fig in FIGS:
         circ = replay(fig, c.steps, MP)
         radii = sorted({mp.nstr(r, 40) for _, _, r in circ})
         i = min(range(len(circ)), key=lambda j: circ[j][2])
-        d = 2 * circ[i][2]
+        d = 2 * circ[i][2] / u
         cf = identify(d)
         others = []
         for rs in radii:  # every distinct circle size, for the "surprise" score
@@ -43,7 +47,7 @@ for fig in FIGS:
             item.update(poly=cf, answer=fmt(ex), exact=str(ex), cx=complexity(cf))
             signal.alarm(30)
             try:
-                item['proved'] = bool(prove(fig, c.steps, i, ex, cf))
+                item['proved'] = bool(prove(fig, c.steps, i, ex, cf, u))
             except Timeout:
                 item['proved'] = None
             except Exception as e:

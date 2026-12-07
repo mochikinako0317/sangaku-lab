@@ -7,7 +7,7 @@ Usage: python tools/check.py results/depth3.json"""
 import json, math, sys
 sys.path.insert(0, '.')
 import sympy as sp
-from sangaku.figures import BY_ID
+from sangaku.figures import BY_ID, UNIT_INTERNAL
 from sangaku.search import enumerate_fig
 from sangaku.analyze import replay, identify, poly_root, fmt, MP
 
@@ -77,6 +77,6 @@ for path in sys.argv[1:]:
                         touch += 1
             ok(touch >= 3, f'{it["fig"]} circle {i} touches only {touch} things')
         val = float(sp.N(sp.sympify(it['exact'].replace('√', 'sqrt')), 30))
-        ok(abs(val - 2 * C[it['target']][2]) < 1e-9, f'{it["fig"]} answer {it["answer"]} != diameter')
+        ok(abs(val - 2 * C[it['target']][2] / float(UNIT_INTERNAL.get(it['fig'], 1))) < 1e-9, f'{it["fig"]} answer {it["answer"]} != diameter')
 print(f'checked {n} proved figures, failures: {fails}')
 sys.exit(1 if fails else 0)

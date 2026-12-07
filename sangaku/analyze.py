@@ -86,7 +86,7 @@ def simp_exact(e):
     return sp.radsimp(sp.sqrtdenest(sp.simplify(e)))  # exact rewrites only (no nsimplify: it guesses numbers)
 
 
-def prove(fig, steps, target_index, claimed=None, poly=None):
+def prove(fig, steps, target_index, claimed=None, poly=None, unit=1):
     """Exact proof that the diameter d of circle target_index is the root `claimed` of the integer polynomial `poly`.
     1. Replay the construction in the square-root tower (sangaku/tower.py) and reduce poly(d) to the zero
        polynomial -> d is exactly a root of poly (no simplifier, no numerics involved in this step).
@@ -96,7 +96,7 @@ def prove(fig, steps, target_index, claimed=None, poly=None):
     from .tower import Tower
     T = Tower()
     circles = replay(fig, steps, T)
-    d = 2 * circles[target_index][2]
+    d = 2 * circles[target_index][2] / T.const(unit)
     acc = T.const(0)
     for c in poly:
         acc = acc * d + c

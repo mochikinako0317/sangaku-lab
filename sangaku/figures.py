@@ -99,3 +99,64 @@ FIGS = [
         view=(0, 0, 1, 1), **_sq(['id', 'mx', 'my', 'r2'])),
 ]
 BY_ID = {f.id: f for f in FIGS}
+
+
+# ---------------------------------------------------------------- more figures (v2)
+def _dihedral(cx, cy, n, phis_deg, rot=True):
+    """Maps of a dihedral-type group about (cx, cy): rotations by 360/n (if rot) and mirrors at angles phis_deg."""
+    cx, cy = sp.sympify(cx), sp.sympify(cy)
+    out = []
+
+    def mk(m):
+        (a, b), (c, d) = m
+        def f(x, y, B):
+            A, Bb, C, D = (B.conv(v) for v in (a, b, c, d))
+            X0, Y0 = B.conv(cx), B.conv(cy)
+            return (X0 + A * (x - X0) + Bb * (y - Y0), Y0 + C * (x - X0) + D * (y - Y0))
+        return f
+    for k in range(n if rot else 1):
+        t = 2 * sp.pi * k / n
+        c, s = sp.cos(t), sp.sin(t)
+        out.append(mk(((c, -s), (s, c))))
+    for p in phis_deg:
+        t = 2 * sp.pi * sp.Rational(p, 180)
+        c, s = sp.cos(t), sp.sin(t)
+        out.append(mk(((c, s), (s, -c))))
+    return out
+
+
+def _axis_through(cx, cy, deg):
+    t = sp.pi * sp.Rational(deg, 180)
+    return ((cx, cy), (cx + sp.cos(t), cy + sp.sin(t)))
+
+
+q = sp.Rational(1, 4)
+# quarter disk (扇形): radii on the axes, arc of radius 1 about the origin
+_Q = [line_through((0, 0), (1, 0), 'wall', (q, q)), line_through((0, 1), (0, 0), 'wall', (q, q)), circle(0, 0, 1, 'rim')]
+# half disk: diameter on y = 0 from 0 to 1
+_H = [line_through((0, 0), (1, 0), 'wall', (h, q)), circle(h, 0, h, 'rim')]
+# rectangle 1 x 1/2
+_RECT = [line_through((0, 0), (1, 0), 'wall', (h, q)), line_through((1, 0), (1, h), 'wall', (h, q)),
+         line_through((1, h), (0, h), 'wall', (h, q)), line_through((0, h), (0, 0), 'wall', (h, q))]
+# isosceles right triangle (0,0),(1,0),(0,1)
+_ISO = [line_through((0, 0), (1, 0), 'wall', (q, q)), line_through((1, 0), (0, 1), 'wall', (q, q)), line_through((0, 1), (0, 0), 'wall', (q, q))]
+# regular hexagon, center (1/2, 1/2), circumradius 1/2, flat top
+_HV = [(h + sp.cos(sp.pi * k / 3) / 2, h + sp.sin(sp.pi * k / 3) / 2) for k in range(6)]
+_HEX = [line_through(_HV[k], _HV[(k + 1) % 6], 'wall', (h, h)) for k in range(6)]
+
+FIGS += [
+    Fig('Q0', '四分円', '四分円の半径', _Q, _dihedral(0, 0, 1, [45], rot=False), (0, 0, 1, 1), axes=[((0, 0), (1, 1))]),
+    Fig('H0', '半円', '半円の直径', _H, _dihedral(h, 0, 1, [90], rot=False), (0, 0, 1, 0.5), axes=[((h, 0), (h, 1))]),
+    Fig('L0', '横長の長方形（2:1）', '長方形の横（長い辺）', _RECT, _dihedral(h, q, 2, [0, 90]), (0, 0, 1, 0.5),
+        axes=[((0, q), (1, q)), ((h, 0), (h, 1))]),
+    Fig('E0', '直角二等辺三角形', '直角をはさむ辺', _ISO, _dihedral(0, 0, 1, [45], rot=False), (0, 0, 1, 1), axes=[((0, 0), (1, 1))]),
+    Fig('X0', '正六角形', '正六角形の一辺', _HEX, _dihedral(h, h, 6, [0, 30, 60, 90, 120, 150]), (0, 0, 1, 1),
+        axes=[_axis_through(h, h, d) for d in (0, 30, 60, 90, 120, 150)]),
+]
+# asymmetric versions: same parts, no symmetry imposed
+_ID = [lambda x, y, B: (x, y)]
+for _base in ['S1', 'S2', 'S4', 'D1', 'Q0']:
+    _b = next(f for f in FIGS if f.id == _base)
+    FIGS.append(Fig(_base + 'a', _b.title, _b.unit, [e for e in _b.elems if e.role != 'axis'], _ID, _b.view))
+BY_ID = {f.id: f for f in FIGS}
+UNIT_INTERNAL = {'X0': h}  # length of the unit in internal coordinates (default 1)

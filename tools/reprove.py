@@ -9,12 +9,13 @@ def work(args):
     import sympy as sp
     from sangaku.figures import BY_ID
     from sangaku.analyze import prove
+    from sangaku.figures import UNIT_INTERNAL
     k, it = args
     def alarm(*_): raise TimeoutError()
     signal.signal(signal.SIGALRM, alarm); signal.alarm(120)
     try:
         steps = [((tuple(s[0]), tuple(s[1]), s[2], s[3]), s[4]) for s in it['steps']]
-        return k, bool(prove(BY_ID[it['fig']], steps, it['target'], sp.sympify(it['exact']), it['poly'])), ''
+        return k, bool(prove(BY_ID[it['fig']], steps, it['target'], sp.sympify(it['exact']), it['poly'], UNIT_INTERNAL.get(it['fig'], 1))), ''
     except TimeoutError:
         return k, None, 'timeout'
     except Exception as e:
