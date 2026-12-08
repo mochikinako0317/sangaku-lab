@@ -1,0 +1,6 @@
+{
+  "name": "sangaku-lab",
+  "private": true,
+  "description": "Browser checks for the results page",
+  "devDependencies": { "playwright": "1.59.1" }
+}

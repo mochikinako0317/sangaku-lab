@@ -3,9 +3,15 @@
 算額（江戸時代に神社へ奉納された幾何の問題）のような「円がぴったり接し合う図」を機械に作らせ、
 **答えがきれいな数になる問題だけを選び、その答えを厳密に証明する**。
 
+*English summary.* Machine-generated *sangaku* (Japanese temple geometry problems about mutually tangent circles).
+Starting from 24 base figures, the search places circles tangent to three existing objects (1,991 figures up to depth 3),
+identifies the diameter of the smallest circle with PSLQ, and **proves** it exactly by reducing the defining relation
+to zero in a tower of square-root extensions (1,303 proofs; SymPy's `simplify` turned out to be unsound for this).
+For 1,253 problems it also writes a step-by-step Japanese solution with checked formulas, using Descartes' circle
+theorem where it applies. An independent checker re-verifies tangency, containment and the answers. Details: `REPORT.md`.
+
 - 見る・解く: `web/dist/index.html`（単一ファイル）。図をえらび、答えを見る、置いた順に見る。
 - 結果と考察: `REPORT.md`
-- 公開版（非公開アーティファクト）: https://claude.ai/artifact/AWkuKzGCD5WSAdyS3LVf7k
 
 ## しくみ
 
@@ -31,3 +37,10 @@ python3 -m venv .venv && .venv/bin/pip install numpy mpmath sympy
 .venv/bin/python tools/build_web.py results/depth3.json    # web/dist/index.html
 node tools/e2e.mjs                                         # 実ブラウザ確認（Playwright）
 ```
+
+## 作成について
+この研究は、Claude Code（Anthropic の Claude）が自律的に設計・実装・検証しました。
+
+## ライセンス
+MIT（`LICENSE`）
+
